@@ -18,6 +18,20 @@ Route::prefix('auth')->name('api.auth.')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->name('login');
 });
 
+// ── Dashboard chart endpoints (authenticated) ──────────────────────────────
+Route::middleware('auth:sanctum')
+    ->prefix('dashboard')
+    ->name('api.dashboard.')
+    ->group(function () {
+        Route::get('monthly-revenue',    [\App\Http\Controllers\Api\DashboardController::class, 'monthlyRevenue'])->name('monthly-revenue');
+        Route::get('revenue-by-market',  [\App\Http\Controllers\Api\DashboardController::class, 'revenueByMarket'])->name('revenue-by-market');
+        Route::get('revenue-by-category',[\App\Http\Controllers\Api\DashboardController::class, 'revenueByCategory'])->name('revenue-by-category');
+        Route::get('payment-methods',    [\App\Http\Controllers\Api\DashboardController::class, 'paymentMethods'])->name('payment-methods');
+        Route::get('bill-status',        [\App\Http\Controllers\Api\DashboardController::class, 'billStatus'])->name('bill-status');
+        Route::get('enumeration-by-market', [\App\Http\Controllers\Api\DashboardController::class, 'enumerationByMarket'])->name('enumeration-by-market');
+        Route::get('heatmap',            [\App\Http\Controllers\Api\DashboardController::class, 'heatmap'])->name('heatmap');
+    });
+
 // ── Authenticated routes ───────────────────────────────────────────────────
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -32,10 +46,34 @@ Route::middleware('auth:sanctum')->group(function () {
     // ── Super Admin + ENGIS Official ──────────────────────────────────────
     Route::middleware('role:super_admin|engis_official')->group(function () {
 
-        // Markets
+        // ── v1 Market hierarchy (BUILD_MARKET spec) ───────────────────────
+        Route::prefix('v1')->name('api.v1.')->group(function () {
+            // Markets
+            Route::apiResource('markets', \App\Http\Controllers\Api\MarketController::class);
+            Route::post('markets/{market}/verify', [\App\Http\Controllers\Api\MarketController::class, 'verify'])->name('markets.verify');
+
+            // Lines
+            Route::get('markets/{market}/lines',              [\App\Http\Controllers\Api\MarketLineController::class, 'index'])->name('markets.lines.index');
+            Route::post('markets/{market}/lines',             [\App\Http\Controllers\Api\MarketLineController::class, 'store'])->name('markets.lines.store');
+            Route::post('markets/{market}/lines/bulk',        [\App\Http\Controllers\Api\MarketLineController::class, 'bulkStore'])->name('markets.lines.bulk');
+            Route::put('markets/{market}/lines/{line}',       [\App\Http\Controllers\Api\MarketLineController::class, 'update'])->name('markets.lines.update');
+            Route::delete('markets/{market}/lines/{line}',    [\App\Http\Controllers\Api\MarketLineController::class, 'destroy'])->name('markets.lines.destroy');
+
+            // Stalls
+            Route::get('stalls',                              [\App\Http\Controllers\Api\StallController::class, 'index'])->name('stalls.index');
+            Route::post('stalls',                             [\App\Http\Controllers\Api\StallController::class, 'store'])->name('stalls.store');
+            Route::get('stalls/{stall}',                      [\App\Http\Controllers\Api\StallController::class, 'show'])->name('stalls.show');
+            Route::put('stalls/{stall}',                      [\App\Http\Controllers\Api\StallController::class, 'update'])->name('stalls.update');
+            Route::put('stalls/{stall}/verify',               [\App\Http\Controllers\Api\StallController::class, 'verify'])->name('stalls.verify');
+            Route::delete('stalls/{stall}',                   [\App\Http\Controllers\Api\StallController::class, 'destroy'])->name('stalls.destroy');
+            Route::post('stalls/bulk-verify',                 [\App\Http\Controllers\Api\StallController::class, 'bulkVerify'])->name('stalls.bulk-verify');
+            Route::post('markets/{market}/stalls/bulk',       [\App\Http\Controllers\Api\StallController::class, 'bulkStore'])->name('markets.stalls.bulk');
+        });
+
+        // Markets (legacy — kept for backward compat)
         Route::apiResource('markets', \App\Http\Controllers\Api\MarketController::class);
 
-        // Market Lines
+        // Market Lines (legacy)
         Route::apiResource('markets.lines', \App\Http\Controllers\Api\MarketLineController::class)
             ->shallow();
 

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\AuditLog;
 
 class Bill extends Model
 {
@@ -60,6 +61,14 @@ class Bill extends Model
         return $this->hasOne(Receipt::class);
     }
 
+    public function auditLogs()
+    {
+        return AuditLog::forModel(self::class, $this->id)
+            ->latest()
+            ->limit(10)
+            ->get();
+    }
+
     public function insuranceRecord(): HasOne
     {
         return $this->hasOne(InsuranceRecord::class);
@@ -69,10 +78,7 @@ class Bill extends Model
 
     public function getBalanceAttribute(): float
     {
-        return round(
-            (float) $this->total_amount + (float) $this->penalty_amount - (float) $this->amount_paid,
-            2
-        );
+        return round((float) $this->total_amount - (float) $this->amount_paid, 2);
     }
 
     public function getIsOverdueAttribute(): bool
