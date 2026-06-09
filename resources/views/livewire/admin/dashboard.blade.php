@@ -55,7 +55,7 @@
     {{-- ══════════════════════════════════════════════════════════════════════ --}}
     {{-- KPI CARDS                                                              --}}
     {{-- ══════════════════════════════════════════════════════════════════════ --}}
-    <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         @php
             $icons = [
                 'engis'   => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z',
@@ -73,46 +73,32 @@
                 'purple'  => 'from-purple-400 to-purple-600',
                 'emerald' => 'from-emerald-400 to-emerald-600',
             ];
-            $glows = [
-                'engis'   => 'shadow-engis-200 dark:shadow-engis-900/50',
-                'yellow'  => 'shadow-amber-200 dark:shadow-amber-900/50',
-                'green'   => 'shadow-green-200 dark:shadow-green-900/50',
-                'blue'    => 'shadow-blue-200 dark:shadow-blue-900/50',
-                'purple'  => 'shadow-purple-200 dark:shadow-purple-900/50',
-                'emerald' => 'shadow-emerald-200 dark:shadow-emerald-900/50',
-            ];
         @endphp
 
         @foreach($this->kpis as $kpi)
-        @php
-            $g = $gradients[$kpi['color']] ?? $gradients['engis'];
-            $glow = $glows[$kpi['color']] ?? '';
-        @endphp
+        @php $g = $gradients[$kpi['color']] ?? $gradients['engis']; @endphp
         <div class="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 overflow-hidden relative">
             {{-- Accent bar top --}}
             <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r {{ $g }}"></div>
 
-            <div class="flex items-start justify-between mb-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br {{ $g }} flex items-center justify-center shadow-md {{ $glow }}">
+            <div class="flex items-start justify-between mb-4">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br {{ $g }} flex items-center justify-center shadow-md shrink-0">
                     <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons[$kpi['color']] ?? $icons['engis'] }}"/>
                     </svg>
                 </div>
-                <span class="inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded-full
+                <span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full
                     {{ $kpi['trend'] === 'up'
                         ? 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400'
                         : 'bg-red-50 text-red-500 dark:bg-red-900/30 dark:text-red-400' }}">
-                    @if($kpi['trend'] === 'up')
-                        <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
-                    @else
-                        <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                    @endif
+                    {{ $kpi['trend'] === 'up' ? '↑' : '↓' }}
+                    {{ $kpi['trend'] === 'up' ? 'Up' : 'Down' }}
                 </span>
             </div>
 
-            <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">{{ $kpi['label'] }}</p>
-            <p class="text-xl font-bold text-gray-900 dark:text-white leading-tight truncate">{{ $kpi['value'] }}</p>
-            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1 truncate">{{ $kpi['change'] }}</p>
+            <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">{{ $kpi['label'] }}</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white leading-tight">{{ $kpi['value'] }}</p>
+            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ $kpi['change'] }}</p>
         </div>
         @endforeach
     </div>
@@ -379,6 +365,7 @@
     }
 
     window.renderCharts = function (d) {
+        window._lastChartsData = d;
         line('monthlyRevenueChart', d.monthlyRevenue.labels, d.monthlyRevenue.data);
 
         doughnut('billStatusChart',
@@ -396,10 +383,10 @@
         );
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
-        // charts-data event fires after render, but re-listen on navigated too
-    });
-    document.addEventListener('livewire:navigated', () => {});
+    // Re-render after Livewire updates (filter changes)
+    document.addEventListener('livewire:update', () => setTimeout(() => {
+        if (window._lastChartsData) renderCharts(window._lastChartsData);
+    }, 50));
 })();
 </script>
 @endpush
