@@ -12,11 +12,12 @@ class Enumerator extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'phone', 'staff_id', 'assigned_markets', 'status',
+        'user_id', 'phone', 'staff_id', 'assigned_markets', 'assigned_lines', 'status',
     ];
 
     protected $casts = [
         'assigned_markets' => 'array',
+        'assigned_lines'   => 'array',
         'status'           => 'string',
     ];
 

@@ -35,6 +35,15 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
+        // Role-based redirect after web login
+        Fortify::redirects('login', function (Request $request) {
+            $user = $request->user();
+            if ($user?->hasRole('enumerator')) {
+                return '/enumerator/app';
+            }
+            return '/admin';
+        });
+
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
