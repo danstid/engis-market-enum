@@ -39,5 +39,16 @@ export default {
         },
     },
 
+    safelist: [
+        // KPI card gradients
+        'from-engis-500', 'to-engis-600',
+        'from-amber-400', 'to-amber-500',
+        'from-green-400', 'to-green-600',
+        'from-blue-400',  'to-blue-600',
+        'from-purple-400','to-purple-600',
+        'from-emerald-400','to-emerald-600',
+        'bg-gradient-to-r', 'bg-gradient-to-br',
+    ],
+
     plugins: [forms, typography],
 };
